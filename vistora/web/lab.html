@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090f"><title>Model lab — Vistora</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+
+</head>
+<body data-page="/lab">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><a class="brand" href="/" aria-label="Vistora home"><span class="mark">V</span><span>vistora<span class="brand-dot">.</span><small>YOUR CINEMA UNIVERSE</small></span></a>
+<nav class="navigation" aria-label="Main navigation"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/discover">Discover</a><a class="nav-link" href="/catalogue">Catalogue</a><a class="nav-link active" href="/lab" aria-current="page">Model lab</a><a class="nav-link" href="/watchlist">Watchlist</a></nav><div id="health" class="health" role="status"><span></span>Connecting</div></header>
+<main id="main"><section id="benchmark" class="view">
+      <div class="page-intro"><p class="eyebrow">RESEARCH / MODEL EVALUATION</p><h1>Inside the <em>model lab.</em></h1><p>Compare held-out rating error and ranking quality. Every number comes from Notebook 04, not a simulated score.</p></div>
+      <p id="benchmark-status" class="status" role="status"></p>
+      <div id="benchmark-content" hidden>
+        <div class="benchmark-summary" id="benchmark-summary"></div>
+        <section class="console metric-panel"><div class="section-head"><div><p class="eyebrow">PREDICTION</p><h2>Rating error</h2></div><span class="pill">Lower is better ↓</span></div>
+          <div class="table-scroll"><table><thead><tr><th>Model</th><th>MAE</th><th>RMSE</th><th>Test ratings</th></tr></thead><tbody id="rating-body"></tbody></table></div>
+          <p class="fineprint">Popularity count and cosine similarity are not rating predictors and are excluded here.</p>
+        </section>
+        <section class="console metric-panel"><div class="section-head"><div><p class="eyebrow">DISCOVERY</p><h2>Ranking quality</h2></div><label>Top K<select id="benchmark-k"><option>5</option><option selected>10</option><option>20</option></select></label></div>
+          <div id="rank-bars" class="rank-bars"></div>
+          <div class="table-scroll"><table><thead><tr><th>Model</th><th>Precision</th><th>Recall</th><th>NDCG</th><th>Hit rate</th><th>Coverage</th></tr></thead><tbody id="ranking-body"></tbody></table></div>
+          <p class="fineprint">Higher NDCG means relevant held-out items tend to rank earlier. Coverage measures catalogue exposure, not preference accuracy. Results reflect an offline historical benchmark.</p>
+        </section>
+      </div>
+    </section>
+<footer><span>VISTORA <b>·</b> Built on MovieLens 100K</span><a href="/credits">Artwork & credits</a><a href="/docs">API documentation ↗</a></footer></main>
+<template id="movie-template">
+    <article class="movie-card">
+      <div class="poster" aria-hidden="true"><span class="rank"></span><div class="poster-orbit"></div><img class="movie-art" alt="" loading="lazy" hidden><span class="poster-number"></span><span class="poster-caption">VISTORA / ARCHIVE</span></div>
+      <div class="card-body"><p class="movie-year"></p><h3 class="movie-title"></h3><div class="genre-tags"></div><div class="score-line"><span class="score-type"></span><strong class="score-value"></strong></div><p class="movie-source"></p><div class="card-actions"><button type="button" class="similar-btn">Similar <span aria-hidden="true">↗</span></button><button type="button" class="save-btn" aria-label="Save to watchlist">＋</button></div><a class="art-credit" target="_blank" rel="noopener noreferrer" hidden>Artwork source ↗</a></div>
+    </article>
+  </template>
+</body></html>

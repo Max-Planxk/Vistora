@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090f"><title>Watchlist — Vistora</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+
+</head>
+<body data-page="/watchlist">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><a class="brand" href="/" aria-label="Vistora home"><span class="mark">V</span><span>vistora<span class="brand-dot">.</span><small>YOUR CINEMA UNIVERSE</small></span></a>
+<nav class="navigation" aria-label="Main navigation"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/discover">Discover</a><a class="nav-link" href="/catalogue">Catalogue</a><a class="nav-link" href="/lab">Model lab</a><a class="nav-link active" href="/watchlist" aria-current="page">Watchlist</a></nav><div id="health" class="health" role="status"><span></span>Connecting</div></header>
+<main id="main"><div class="page-intro"><p class="eyebrow">YOUR COLLECTION</p><h1>Save the <em>good stuff.</em></h1><p>Films you save stay in this browser. No sign-in is required.</p></div><div class="section-head"><h2>My watchlist</h2><span id="watchlist-count" class="muted"></span></div><p id="watchlist-status" class="status"></p><div id="watchlist-results" class="movie-grid"></div><a class="secondary" href="/discover">Discover more →</a>
+<footer><span>VISTORA <b>·</b> Built on MovieLens 100K</span><a href="/credits">Artwork & credits</a><a href="/docs">API documentation ↗</a></footer></main>
+<template id="movie-template">
+    <article class="movie-card">
+      <div class="poster" aria-hidden="true"><span class="rank"></span><div class="poster-orbit"></div><img class="movie-art" alt="" loading="lazy" hidden><span class="poster-number"></span><span class="poster-caption">VISTORA / ARCHIVE</span></div>
+      <div class="card-body"><p class="movie-year"></p><h3 class="movie-title"></h3><div class="genre-tags"></div><div class="score-line"><span class="score-type"></span><strong class="score-value"></strong></div><p class="movie-source"></p><div class="card-actions"><button type="button" class="similar-btn">Similar <span aria-hidden="true">↗</span></button><button type="button" class="save-btn" aria-label="Save to watchlist">＋</button></div><a class="art-credit" target="_blank" rel="noopener noreferrer" hidden>Artwork source ↗</a></div>
+    </article>
+  </template>
+</body></html>

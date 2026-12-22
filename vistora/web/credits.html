@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090f"><title>Credits — Vistora</title>
+<link rel="stylesheet" href="/static/style.css">
+<script defer src="/static/app.js"></script>
+
+</head>
+<body data-page="/credits">
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar"><a class="brand" href="/" aria-label="Vistora home"><span class="mark">V</span><span>vistora<span class="brand-dot">.</span><small>YOUR CINEMA UNIVERSE</small></span></a>
+<nav class="navigation" aria-label="Main navigation"><a class="nav-link" href="/">Home</a><a class="nav-link" href="/discover">Discover</a><a class="nav-link" href="/catalogue">Catalogue</a><a class="nav-link" href="/lab">Model lab</a><a class="nav-link" href="/watchlist">Watchlist</a></nav><div id="health" class="health" role="status"><span></span>Connecting</div></header>
+<main id="main"><div class="page-intro"><p class="eyebrow">SOURCES / CREDITS</p><h1>Made with <em>movies.</em></h1><p>Credit belongs to the creators of the data, software and artwork that make Vistora possible.</p></div><section class="console credit-panel"><h2>Artwork</h2><p>These original classic movie posters are sourced from Wikimedia Commons and identified there as public-domain artwork. Each link contains its source, authorship and license information. Copies were resized and encoded as WebP for the interface.</p><ul id="credits-list"></ul></section><section class="console credit-panel"><h2>Optional artwork provider</h2><img src="/static/artwork/tmdb-logo.svg" class="tmdb-logo" alt="TMDB logo"><p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p><p>External movie poster lookup is optional and requires a privately configured API read token. Find out more at <a href="https://www.themoviedb.org">The Movie Database</a>.</p><p>Logo by Travis Bell via <a href="https://commons.wikimedia.org/wiki/File:Tmdb.new.logo.svg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; unchanged.</p></section><section class="console credit-panel"><h2>Dataset & technology</h2><p>MovieLens 100K from <a href="https://grouplens.org/datasets/movielens/100k/">GroupLens Research</a>. Three.js r160 (<a href="/static/vendor/THREE-LICENSE.txt">MIT license</a>), FastAPI, NumPy, pandas and SciPy. No actual viewing availability is claimed.</p></section>
+<footer><span>VISTORA <b>·</b> Built on MovieLens 100K</span><a href="/credits">Artwork & credits</a><a href="/docs">API documentation ↗</a></footer></main>
+<template id="movie-template">
+    <article class="movie-card">
+      <div class="poster" aria-hidden="true"><span class="rank"></span><div class="poster-orbit"></div><img class="movie-art" alt="" loading="lazy" hidden><span class="poster-number"></span><span class="poster-caption">VISTORA / ARCHIVE</span></div>
+      <div class="card-body"><p class="movie-year"></p><h3 class="movie-title"></h3><div class="genre-tags"></div><div class="score-line"><span class="score-type"></span><strong class="score-value"></strong></div><p class="movie-source"></p><div class="card-actions"><button type="button" class="similar-btn">Similar <span aria-hidden="true">↗</span></button><button type="button" class="save-btn" aria-label="Save to watchlist">＋</button></div><a class="art-credit" target="_blank" rel="noopener noreferrer" hidden>Artwork source ↗</a></div>
+    </article>
+  </template>
+</body></html>

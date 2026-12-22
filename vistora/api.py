@@ -14,9 +14,12 @@ import os
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Query, Request
 from pydantic import BaseModel, ConfigDict, Field
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from .engine import RecommendationEngine
 from .preferences import recommend_from_query
+from .artwork import LOCAL_ART, artwork_for, tmdb_enabled
 
 Model = Literal["popularity", "weighted", "content", "user_knn", "item_knn", "als"]
 UserID = Annotated[int, Field(ge=1)]
@@ -113,7 +116,7 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Vistora Movie Recommendation API",
-        version="0.7.0",
+        version="0.9.0",
         description=(
             "MovieLens 100K recommenders, genre filtering, title search and "
             "rule-based English preferences. Scores differ by algorithm. "
@@ -126,9 +129,45 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         # Lifespan guarantees this object exists before traffic is accepted.
         return request.app.state.engine
 
-    @app.get("/", tags=["Service"])
+    web_dir = Path(__file__).resolve().parent / "web"
+    app.mount("/static", StaticFiles(directory=web_dir), name="static")
+
+    @app.get("/", include_in_schema=False)
     def root():
-        return {"service": "Vistora", "docs": "/docs", "health": "/health"}
+        return FileResponse(web_dir / "index.html")
+
+    @app.get("/discover", include_in_schema=False)
+    def discover():
+        return FileResponse(web_dir / "discover.html")
+
+    @app.get("/catalogue", include_in_schema=False)
+    def catalogue():
+        return FileResponse(web_dir / "catalogue.html")
+
+    @app.get("/lab", include_in_schema=False)
+    def lab():
+        return FileResponse(web_dir / "lab.html")
+
+    @app.get("/watchlist", include_in_schema=False)
+    def watchlist():
+        return FileResponse(web_dir / "watchlist.html")
+
+    @app.get("/credits", include_in_schema=False)
+    def credits():
+        return FileResponse(web_dir / "credits.html")
+
+    @app.get("/api/artwork", tags=["Catalogue"])
+    def artwork_index():
+        return {"posters": list(LOCAL_ART.values()), "tmdb_enabled": tmdb_enabled()}
+
+    @app.get("/api/artwork/{movie_id}", tags=["Catalogue"])
+    def movie_artwork(movie_id: int, request: Request):
+        engine = engine_for(request)
+        if movie_id not in engine.movie_index:
+            raise HTTPException(status_code=404, detail="Unknown movie ID.")
+        movie = engine.movies.iloc[engine.movie_index[movie_id]]
+        year = None if pd.isna(movie.release_year) else int(movie.release_year)
+        return artwork_for(movie_id, str(movie.title), year)
 
     @app.get("/health", tags=["Service"])
     def health(request: Request):
