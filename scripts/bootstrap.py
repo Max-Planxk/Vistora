@@ -10,6 +10,7 @@ from http.client import HTTPException
 import os
 from pathlib import Path
 import shutil
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,8 @@ import time
 from urllib.request import Request, urlopen
 from urllib.error import URLError
 from zipfile import ZipFile, BadZipFile
+
+import certifi
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "datasets" / "raw" / "ml-100k"
@@ -39,28 +42,75 @@ def file_md5(path):
     return digest.hexdigest()
 
 
+def verified_ssl_context():
+    """Retain default verification and supplement it with OS and certifi roots."""
+    context = ssl.create_default_context()
+    # Python from a tool cache can have different CA paths from the OS.
+    # Keep the default roots (including an explicitly configured SSL_CERT_FILE)
+    # and add common Linux certificate bundles plus the maintained certifi bundle.
+    paths = ("/etc/ssl/certs/ca-certificates.crt",
+             "/etc/pki/tls/certs/ca-bundle.crt",
+             "/etc/ssl/cert.pem", certifi.where())
+    for path in dict.fromkeys(paths):
+        if Path(path).is_file():
+            context.load_verify_locations(cafile=path)
+    assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+    return context
+
+
+def validate_download(destination):
+    if Path(destination).stat().st_size > MAX_DOWNLOAD:
+        raise ValueError("Unexpectedly large MovieLens response.")
+    if file_md5(destination) != ARCHIVE_MD5:
+        raise ValueError("Downloaded archive checksum does not match GroupLens.")
+
+
+def download_with_curl(destination):
+    """Use curl's native trust store as a second HTTPS client, never insecure TLS."""
+    curl = shutil.which("curl")
+    if curl is None:
+        raise RuntimeError("curl is not installed for the HTTPS fallback.")
+    subprocess.run(
+        [curl, "--disable", "--no-insecure", "--proto", "=https",
+         "--proto-redir", "=https", "--fail", "--location", "--silent",
+         "--show-error", "--connect-timeout", "15", "--max-time", "180",
+         "--max-filesize", str(MAX_DOWNLOAD), "--output", str(destination), DATA_URL],
+        check=True,
+    )
+    validate_download(destination)
+
+
 def download_archive(destination):
-    """Download the fixed official archive, with a finite size and retry budget."""
+    """Download the official archive using verified HTTPS and its checksum."""
     last = None
     for attempt in range(1, 4):
         try:
             request = Request(DATA_URL, headers={"User-Agent": "Vistora/1.0 educational MovieLens bootstrap"})
-            with urlopen(request, timeout=45) as response, Path(destination).open("wb") as out:
+            with urlopen(request, timeout=45, context=verified_ssl_context()) as response, Path(destination).open("wb") as out:
                 total = 0
                 while chunk := response.read(65536):
                     total += len(chunk)
                     if total > MAX_DOWNLOAD:
                         raise ValueError("Unexpectedly large MovieLens response.")
                     out.write(chunk)
-            if file_md5(destination) != ARCHIVE_MD5:
-                raise ValueError("Downloaded archive checksum does not match GroupLens.")
+            validate_download(destination)
             return
         except (URLError, OSError, ValueError, HTTPException) as exc:
             last = exc
-            print(f"Download attempt {attempt}/3 failed: {exc}", flush=True)
+            print(f"Python HTTPS attempt {attempt}/3 failed: {exc}", flush=True)
+            # Try a different certificate store/client before retrying the same
+            # connection. Both methods still verify HTTPS and the archive checksum.
+            if attempt == 1 and shutil.which("curl"):
+                try:
+                    print("Retrying with verified curl HTTPS and system trust…", flush=True)
+                    download_with_curl(destination)
+                    return
+                except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as curl_error:
+                    last = curl_error
+                    print(f"Verified curl download failed: {curl_error}", flush=True)
             if attempt < 3:
                 time.sleep(2 ** attempt)
-    raise RuntimeError("Could not download MovieLens 100K. Download the official ZIP manually and pass --archive.") from last
+    raise RuntimeError("Could not download MovieLens 100K securely. Download the official ZIP manually and pass --archive. Do not disable TLS verification.") from last
 
 
 def extract_required(archive, raw_dir):

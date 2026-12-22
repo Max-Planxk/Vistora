@@ -18,13 +18,15 @@ jobs:
       OPENBLAS_NUM_THREADS: "2"
       OMP_NUM_THREADS: "2"
       MPLBACKEND: Agg
+      SSL_CERT_FILE: /etc/ssl/certs/ca-certificates.crt
+      CURL_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
     steps:
       - name: Check out code
         uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Configure Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
