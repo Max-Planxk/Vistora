@@ -5,3 +5,7 @@ matplotlib
 seaborn
 jupyter
 ipykernel
+fastapi
+uvicorn
+httpx
+pydantic>=2
