@@ -1,0 +1,10 @@
+# Build/training and inference packages, without the Jupyter development UI.
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+fastapi
+uvicorn
+httpx
+pydantic>=2

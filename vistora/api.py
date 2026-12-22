@@ -20,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from .engine import RecommendationEngine
 from .preferences import recommend_from_query
 from .artwork import LOCAL_ART, artwork_for, tmdb_enabled
+from .deployment import configure_demo_access
 
 Model = Literal["popularity", "weighted", "content", "user_knn", "item_knn", "als"]
 UserID = Annotated[int, Field(ge=1)]
@@ -116,7 +117,7 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
 
     app = FastAPI(
         title="Vistora Movie Recommendation API",
-        version="0.9.0",
+        version="1.0.0",
         description=(
             "MovieLens 100K recommenders, genre filtering, title search and "
             "rule-based English preferences. Scores differ by algorithm. "
@@ -124,6 +125,8 @@ def create_app(data_dir: str | Path | None = None) -> FastAPI:
         ),
         lifespan=lifespan,
     )
+
+    configure_demo_access(app)
 
     def engine_for(request: Request) -> RecommendationEngine:
         # Lifespan guarantees this object exists before traffic is accepted.

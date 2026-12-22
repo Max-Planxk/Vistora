@@ -1,18 +1,28 @@
-cat > .gitignore <<'EOF'
 # Python
 __pycache__/
 *.py[cod]
 *.so
+.pytest_cache/
+.coverage
+htmlcov/
 
-# Virtual environments
+# Virtual environments and packaging
 .venv/
 venv/
 env/
+build/
+dist/
+*.egg-info/
 
 # Jupyter
 .ipynb_checkpoints/
 
-# Machine learning artifacts
+# Generated datasets, reports and trained model artifacts
+data/
+datasets/
+artifacts/
+*.npz
+*.npy
 *.pkl
 *.joblib
 *.h5
@@ -20,18 +30,16 @@ env/
 *.pth
 *.onnx
 
-# Data files
-data/
-datasets/
-
-# Environment variables and secrets
+# Secrets (never commit real credentials)
 .env
 .env.*
+*.pem
+*.key
+credentials.json
+secrets.json
 
-# IDE
+# IDE and OS
 .vscode/
 .idea/
-
-# OS
 .DS_Store
-EOF
+Thumbs.db

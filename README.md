@@ -285,6 +285,14 @@ This product uses the TMDB API but is not endorsed or certified by TMDB.
 The Three.js module is included under the MIT license, and the source credits
 for local poster assets are available in the application's Credits page.
 
+## Deployment readiness
+
+Start a single local serving process with `python scripts/serve.py`.
+The repository includes a code-only Dockerfile and a password-protected free Render
+Blueprint for a small private educational demo. Review the dataset terms and
+[deployment guide](docs/deployment.md) before creating a hosted service.
+No production URL or credentials are committed.
+
 ## Limitations and next steps
 
 - MovieLens 100K is historical and does not describe current films, streaming

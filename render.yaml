@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: vistora-research-demo
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: python -m pip install -r requirements-deploy.txt && python scripts/bootstrap.py
+    startCommand: python scripts/serve.py
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: OPENBLAS_NUM_THREADS
+        value: "2"
+      - key: OMP_NUM_THREADS
+        value: "2"
+      - key: PYTHON_VERSION
+        value: "3.12.11"
+      - key: VISTORA_REQUIRE_AUTH
+        value: "1"
+      - key: VISTORA_DEMO_PASSWORD
+        generateValue: true
